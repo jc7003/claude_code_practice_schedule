@@ -23,7 +23,8 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;
     background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
-  header{background:var(--brand);color:var(--brand-ink);padding:calc(14px + env(safe-area-inset-top)) 18px 14px}
+  header{background:var(--brand);color:var(--brand-ink);padding:calc(14px + env(safe-area-inset-top)) 18px 14px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px}
   header h1{margin:0;font-size:20px;font-weight:700;letter-spacing:.5px}
   main{max-width:520px;margin:0 auto;padding:16px}
   .controls{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
@@ -89,12 +90,12 @@
   .sheet-list::-webkit-scrollbar-thumb{background:var(--thumb);border-radius:999px}
   .sheet-list::-webkit-scrollbar-thumb:hover{background:var(--thumb-hover)}
   .linkbtn{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline}
-  #notify:not([hidden]){display:block;margin:8px auto;font-size:13px;color:var(--brand)}
-  #notify:disabled{color:var(--muted);text-decoration:none}
+  .hbtn{background:none;border:0;padding:4px;margin:-4px -4px -4px 0;font-size:22px;line-height:1;color:inherit;cursor:pointer}
+  .hbtn:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<header><h1>📅 班表查詢</h1></header>
+<header><h1>📅 班表查詢</h1><button class="hbtn" id="notify" type="button" hidden></button></header>
 <form class="lock" id="lock" hidden>
   <h2>🔒 請輸入密碼</h2>
   <input id="pw" type="password" inputmode="numeric" autocomplete="current-password" placeholder="密碼">
@@ -120,7 +121,7 @@
   <div class="summary" id="summary"></div>
   <div class="list" id="list"></div>
   <button class="btn" id="ics" disabled>＋ 加入 iPhone 行事曆</button>
-  <p class="foot">🟡 = 原表黃底　⚠ = 時間重疊<br><span id="tip">匯入時建議選擇專用的「班表」日曆，方便管理</span><span id="install" hidden></span><button class="linkbtn" id="notify" type="button" hidden></button><button class="linkbtn" id="logout" type="button">登出（清除這台裝置記住的密碼）</button></p>
+  <p class="foot">🟡 = 原表黃底　⚠ = 時間重疊<br><span id="tip">匯入時建議選擇專用的「班表」日曆，方便管理</span><span id="install" hidden></span><button class="linkbtn" id="logout" type="button">登出（清除這台裝置記住的密碼）</button></p>
 </main>
 <div class="sheet-bg" id="sheetBg" hidden></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
@@ -413,11 +414,19 @@ function setupNotify() {
   const btn = document.getElementById("notify");
   const supported = "Notification" in window && "serviceWorker" in navigator && "PushManager" in window;
   if (!supported) {
-    if (isIOS) { btn.textContent = "🔔 iPhone 要先「加入主畫面」，從主畫面開啟才能收到班表更新通知"; btn.disabled = true; btn.hidden = false; }
+    if (isIOS) {
+      const tip = "iPhone 要先「加入主畫面」，從主畫面開啟才能收到班表更新通知";
+      btn.textContent = "🔕"; btn.title = tip; btn.setAttribute("aria-label", tip); btn.hidden = false;
+      btn.addEventListener("click", () => alert(tip));
+    }
     return;
   }
   let on = store.get("notify") === "1" && Notification.permission === "granted";
-  const label = () => { btn.textContent = on ? "🔕 關閉班表更新通知" : "🔔 開啟班表更新通知"; };
+  const label = () => {                // 只用圖示表示狀態：🔔 已開啟、🔕 未開啟
+    btn.textContent = on ? "🔔" : "🔕";
+    const t = on ? "班表更新通知：已開啟（點一下關閉）" : "班表更新通知：未開啟（點一下開啟）";
+    btn.title = t; btn.setAttribute("aria-label", t);
+  };
   label(); btn.hidden = false;
   btn.addEventListener("click", async () => {
     btn.disabled = true;
