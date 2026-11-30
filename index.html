@@ -440,7 +440,7 @@ function setupNotify() {
         store.del("notify"); store.del("pushToken"); on = false;
       }
     } catch (e) {
-      alert("通知設定失敗，請稍後再試。");
+      alert(`通知設定失敗，請稍後再試。\n（${(e && (e.code || e.message)) || e}）`);
     } finally {
       btn.disabled = false; label();
     }
