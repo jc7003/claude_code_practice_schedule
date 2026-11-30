@@ -20,13 +20,17 @@ tools: Read, Bash
 3. **commit**：`git add data`，然後 commit，訊息是 `chore(data): 更新班表 YYYY-MM-DD、…`（日期用頓號分隔），結尾空一行加上：
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`
    如果 prompt 說這次是修正既有資料，改用 `fix(data): <prompt 給的說明>`。
-4. **推送**：`git push`。如果被拒（沒有權限或遭使用者拒絕），不要重試，也不要改用其他方式推送，直接回報「需要使用者執行 `! git push`」，然後跳到第 6 步。
+4. **推送**：`git push`。如果被拒（沒有權限或遭使用者拒絕），不要重試，也不要改用其他方式推送，直接回報「需要使用者執行 `! git push`」，然後跳到第 7 步。
 5. **確認上線**（推送成功才做）：
    - 每 6 秒查一次 `gh api repos/jc7003/claude_code_practice_schedule/pages/builds/latest --jq '.status+" "+.commit'`，直到狀態是 `built`，而且 commit 是剛剛推送的那一筆。最多等 3 分鐘。
    - 用 `curl` 抓線上的 `https://jc7003.github.io/claude_code_practice_schedule/data/index.json`，確認 `dates` 包含這次的日期。
-6. **回報**，用繁體中文，內容包括：
+6. **推播通知**（確認上線後才做；prompt 是 `fix(data)` 修正、或沒有新日期時跳過）：
+   - `node tools/notify.mjs <這次新增的日期…>`。通知內容只有日期，不含姓名。
+   - 找不到 `.firebase-sa.json` 或送出失敗：只在回報中說明，不影響上線結果，不要重試其他方式。
+7. **回報**，用繁體中文，內容包括：
    - 加密了哪些日期，以及 `index.json` 現在的日期清單
    - 明文檢查的結果：檢查了幾個名字，全部是 0 次
    - commit 的 hash 和訊息
    - 推送和 Pages 建置的結果；沒推送成功就寫明需要使用者執行 `! git push`
+   - 推播結果（裝置數、成功、失敗、清除失效），或為何跳過
    - 網址 https://jc7003.github.io/claude_code_practice_schedule/

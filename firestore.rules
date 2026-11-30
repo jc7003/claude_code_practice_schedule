@@ -1,0 +1,17 @@
+rules_version = '2';
+// 貼到 Firebase 控制台 → Firestore → 規則。這份只是存檔參考。
+// pushTokens/{token}：網頁只能新增／更新／刪除自己的裝置 token，任何人都不能讀取或列出。
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /pushTokens/{token} {
+      allow create, update: if token.size() > 100 && token.size() < 400
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
+      allow delete: if true;
+      allow read: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

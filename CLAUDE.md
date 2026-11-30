@@ -45,6 +45,14 @@ Transcription conventions:
 
 `manifest.webmanifest`, `icons/` and `sw.js` make the page installable (加入主畫面). `sw.js` is network-first for same-origin GETs: it caches every successful response and falls back to the cache only when offline, so new schedules show up immediately. Caching `data/` is fine because it's encrypted. If you change the precache list or caching behavior, bump `CACHE` in `sw.js`. The footer `#install` hint is hidden when running standalone.
 
+## Firebase (analytics and push)
+
+- `index.html` has a `<script type="module">` that loads the Firebase JS SDK (pinned version, gstatic CDN). `FIREBASE_CONFIG` and `VAPID_KEY` are public values; while `FIREBASE_CONFIG` is `null` everything Firebase is off and the page works as before.
+- Analytics (GA4 via `initializeAnalytics`) records page views only, with Google signals and ad personalization off. Never send names, dates or schedule content as events or parameters.
+- Push: after unlock, a 「🔔 開啟班表更新通知」 button appears (on iPhone only when opened from the Home Screen). It stores the FCM token as the document id in Firestore `pushTokens/{token}` (`{ createdAt }` only). `firestore.rules` (pasted into the console) allows create/update/delete of that document and no reads.
+- `sw.js` shows the notification on `push` and focuses or opens the site on click. Bump `CACHE` when changing `sw.js`.
+- `node tools/notify.mjs <dates…>` (Node built-ins only) signs in with the service account key in the git-ignored `.firebase-sa.json`, sends 「班表已更新」 with only the dates to every token, and deletes tokens FCM reports as gone. The `schedule-publisher` agent runs it after a successful publish of new dates; `fix(data)` updates don't notify.
+
 ## ICS export details
 
 - Times are converted from `+08:00` to UTC (`...Z`). No VTIMEZONE block.
