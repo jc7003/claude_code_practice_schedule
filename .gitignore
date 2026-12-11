@@ -8,3 +8,4 @@ __pycache__/
 .venv/
 inbox/
 .firebase-sa.json
+.claude/skills/staff-names/
