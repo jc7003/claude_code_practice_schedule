@@ -29,7 +29,9 @@ data/index.json          日期清單＋解密參數（salt、密碼檢查值）
 data/YYYY-MM-DD.json     加密後的每日班表（會上傳）
 private/YYYY-MM-DD.json  明文班表（只在本機，不上傳）
 .password                加密密碼（只在本機，不上傳）
+data/staff-names.json    加密後的同仁姓名對照表（雲端轉錄用）
 tools/encrypt.mjs        把 private/ 加密成 data/
+tools/decrypt.mjs        把 data/ 還原成 private/（只補缺少的，不覆蓋）
 manifest.webmanifest、sw.js、icons/  加入主畫面（PWA）用
 ```
 
@@ -65,6 +67,15 @@ flowchart LR
 2. 核對辨識結果。明文存在 `private/YYYY-MM-DD.json`
 3. 確認後，`schedule-publisher` agent 會執行 `node tools/encrypt.mjs`，把最近 30 天的 `private/` 檔案加密到 `data/`，並更新 `data/index.json` 的日期清單。超過 30 天的班表會從網站移除，`private/` 裡的明文則保留在本機
 4. agent 以 `chore(data): 更新班表 YYYY-MM-DD` commit 並推送，約 1 分鐘後 GitHub Pages 更新
+
+## 用手機更新（Claude Code 雲端版）
+電腦不用開機：手機 Claude App → Code → 選這個 repo 和設定好的環境 → 附上班表照片並輸入 `/deploy_schedule` → 核對 → 回「上線」。
+雲端會先用密碼把 `data/` 還原成明文，加上新的一天再加密推送。之後在電腦上更新時，也會自動補回手機新增的日期。
+
+雲端環境要設定一次：
+- 環境變數：`SITE_PASSWORD`、`VISION_ENDPOINT`、`VISION_KEY`、`FIREBASE_SA_B64`（`.firebase-sa.json` 的 base64）。能使用該環境的人都讀得到，不要分享環境
+- 網路：Limited，允許 `<資源名稱>.cognitiveservices.azure.com`、`oauth2.googleapis.com`、`firestore.googleapis.com`、`fcm.googleapis.com`、`jc7003.github.io`
+- Setup script：`pip install --break-system-packages azure-ai-vision-imageanalysis==1.0.0`
 
 ## OCR 設定（上傳者的電腦要做一次）
 轉錄時字以 Azure AI Vision 的 OCR 為準，錯字比直接讀圖少。

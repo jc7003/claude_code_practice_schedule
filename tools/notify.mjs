@@ -1,6 +1,7 @@
 // 班表上線後，推播「班表已更新」給所有開啟通知的裝置（Firebase Cloud Messaging）
 // 用法：node tools/notify.mjs 2026-12-01 2026-12-02 …
-// 憑證：專案根目錄的 .firebase-sa.json（服務帳戶金鑰，已 gitignore）。只用 Node 內建模組。
+// 憑證：環境變數 FIREBASE_SA_B64（金鑰 JSON 的 base64，雲端用），否則讀專案根目錄的 .firebase-sa.json（已 gitignore）。
+// 只用 Node 內建模組。
 // 通知內容只有日期，不含任何姓名。
 import fs from "node:fs";
 import path from "node:path";
@@ -13,8 +14,11 @@ const dates = process.argv.slice(2).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).s
 if (!dates.length) { console.error("用法：node tools/notify.mjs YYYY-MM-DD …"); process.exit(2); }
 
 const saPath = path.join(root, ".firebase-sa.json");
-if (!fs.existsSync(saPath)) { console.error("找不到 .firebase-sa.json（Firebase 服務帳戶金鑰）"); process.exit(2); }
-const sa = JSON.parse(fs.readFileSync(saPath, "utf8"));
+const saB64 = process.env.FIREBASE_SA_B64?.trim();
+if (!saB64 && !fs.existsSync(saPath)) { console.error("找不到 Firebase 服務帳戶金鑰（FIREBASE_SA_B64 或 .firebase-sa.json）"); process.exit(2); }
+let sa;
+try { sa = JSON.parse(saB64 ? Buffer.from(saB64, "base64").toString("utf8") : fs.readFileSync(saPath, "utf8")); }
+catch { console.error("Firebase 服務帳戶金鑰格式錯誤，無法解析"); process.exit(2); }
 const project = sa.project_id;
 
 const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;

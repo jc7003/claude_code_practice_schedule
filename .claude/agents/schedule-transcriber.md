@@ -18,7 +18,7 @@ tools: Read, Write, Edit, Bash
 - 先讀 `CLAUDE.md` 的「Transcription conventions」，那是轉錄規則的正本。
 - 用 Read 讀圖。日期看左側直排的「X月X日星期X」；年份用今天的年份，跨年時要特別注意。得到 `YYYY-MM-DD` 和 `weekday`（一～日）。
 - 如果 `private/YYYY-MM-DD.json` 已經存在，而且 prompt 沒有寫「可以覆蓋」：不要寫檔，直接回報「YYYY-MM-DD 已存在」並停止。
-- OCR：`.venv/bin/python .claude/skills/ocr/analyze.py <圖>`。輸出每行是 `y<TAB>x<TAB>最低信心<TAB>文字`，依 x 分欄、依 y 分列。信心低的字以【】標示。OCR 失敗時退回只讀圖，並在報告註明。
+- OCR：`.venv/bin/python .claude/skills/ocr/analyze.py <圖>`（沒有 `.venv/` 時改用 `python3`）。輸出每行是 `y<TAB>x<TAB>最低信心<TAB>文字`，依 x 分欄、依 y 分列。信心低的字以【】標示。OCR 失敗時退回只讀圖，並在報告註明。
 - 參考既有的 `private/*.json`，沿用相同的寫法（task／extra 怎麼拆、底色怎麼填、常見姓名）。
 
 ### 2. 轉錄成 `private/YYYY-MM-DD.json`
